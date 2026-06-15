@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Sbz | برنامه‌ریز درسی هفتگی</title>
+
+<link rel="manifest" href="data:application/manifest+json,{
+  %22name%22:%22Sbz Study Planner%22,
+  %22short_name%22:%22Sbz Planner%22,
+  %22description%22:%22برنامه‌ریزی درسی هفتگی%22,
+  %22start_url%22:%22.%22,
+  %22display%22:%22standalone%22,
+  %22theme_color%22:%2210b981%22,
+  %22background_color%22:%2210b981%22,
+  %22icons%22:[
+    {%22src%22:%22data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%2310b981'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23fef3c7' font-weight='bold' font-family='Arial'%3ESbz%3C/text%3E%3C/svg%3E%22,%22sizes%22192x192%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any%22%7D,
+    {%22src%22:%22data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%2310b981'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='%23fef3c7' font-weight='bold' font-family='Arial'%3ESbz%3C/text%3E%3C/svg%3E%22,%22sizes%22512x512%22,%22type%22:%22image/svg+xml%22,%22purpose%22:%22any%22%7D
+  ]
+}">
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sbz Planner">
+<meta name="theme-color" content="#10b981">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --bg: #0a0f1c;
+    --card: #111827;
+    --text: #e2e8f0;
+    --border: #1e293b;
+    --input-bg: #1e293b;
+    --shadow: rgba(0,0,0,0.3);
+    --green: #34d399;
+    --green-light: #10b981;
+    --green-soft: rgba(52, 211, 153, 0.2);
+    --orange: #f97316;
+    --red: #f87171;
+    --red-soft: rgba(248, 113, 113, 0.2);
+    --gray: #6b7280;
+    --gray-bg: rgba(107, 114, 128, 0.3);
+    --navbar-bg: #10b981;
+}
+
+body {
+    font-family: -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    padding-bottom: 70px;
+}
+
+.navbar {
+    background: var(--navbar-bg);
+    padding: 14px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.navbar-logo {
+    font-size: 22px;
+    font-weight: 900;
+    color: #fef3c7;
+}
+
+.navbar-title {
+    font-size: 14px;
+    color: #fef3c7;
+    font-weight: 500;
+}
+
+.settings-btn {
+    background: none;
+    border: none;
+    font-size: 22px;
+    cursor: pointer;
+    color: #fef3c7;
+    padding: 5px;
+}
+
+.loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: #10b981;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+    transition: opacity 0.3s;
+}
+
+.loading-overlay.hide {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.loading-content {
+    text-align: center;
+}
+
+.loading-logo {
+    font-size: 55px;
+    font-weight: 900;
+    color: #fef3c7;
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.7; transform: scale(1.05); }
+}
+
+.loading-spinner {
+    width: 35px;
+    height: 35px;
+    border: 3px solid rgba(255,255,200,0.3);
+    border-top-color: #fef3c7;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 20px auto;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.main-content {
+    opacity: 0;
+    transition: opacity 0.4s;
+    padding: 12px;
+}
+
+.main-content.visible {
+    opacity: 1;
+}
+
+.selection-screen {
+    max-width: 320px;
+    margin: 80px auto;
+    text-align: center;
+}
+
+.selection-screen h2 {
+    color: var(--green-light);
+    margin-bottom: 25px;
+    font-size: 20px;
+}
+
+.lang-btn {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 20px;
+    margin: 8px;
+    border-radius: 30px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.lang-btn:active {
+    transform: scale(0.97);
+}
+
+select, button {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+button {
+    background: var(--green-light);
+    color: white;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.weeks-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.week-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 14px 14px 12px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    min-height: 80px;
+    position: relative;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.week-card.green { background: rgba(52, 211, 153, 0.10); border-left: 3px solid var(--green); }
+.week-card.orange { background: rgba(249, 115, 22, 0.10); border-left: 3px solid var(--orange); }
+.week-card.red { background: rgba(248, 113, 113, 0.10); border-left: 3px solid var(--red); }
+
+.week-progress-bar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+}
+.week-progress-fill {
+    height: 100%;
+    transition: width 0.4s ease;
+}
+
+.week-actions-overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    border-radius: 14px;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    z-index: 10;
+}
+.week-actions-overlay.show { display: flex; }
+.week-action-btn {
+    border: none;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    color: white;
+}
+
+.week-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.delete-week {
+    background: rgba(0,0,0,0.5);
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    font-size: 13px;
+    cursor: pointer;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.week-range {
+    font-size: 15px;
+    color: var(--green-light);
+    font-weight: 700;
+    text-align: right;
+}
+
+.fab {
+    position: fixed;
+    bottom: 18px;
+    left: 18px;
+    width: 52px;
+    height: 52px;
+    background: var(--green-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    z-index: 90;
+}
+
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal-content {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px;
+    width: 90%;
+    max-width: 350px;
+    border: 1px solid var(--border);
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.modal-content h4 {
+    margin-bottom: 15px;
+    color: var(--green-light);
+    text-align: center;
+}
+
+.settings-modal {
+    text-align: center;
+}
+
+.settings-modal button {
+    margin: 8px 0;
+    width: 100%;
+    padding: 12px;
+    font-size: 14px;
+}
+
+.backup-buttons {
+    display: flex;
+    gap: 10px;
+    flex-direction: column;
+}
+
+.week-view-container {
+    margin-top: 12px;
+}
+
+.day-card {
+    background: var(--card);
+    border-radius: 16px;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid var(--border);
+}
+
+.day-title {
+    font-weight: bold;
+    font-size: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 10px;
+    color: var(--green-light);
+}
+
+.subjects-scroll {
+    overflow-x: auto;
+    display: flex;
+    gap: 10px;
+    padding-bottom: 8px;
+    -webkit-overflow-scrolling: touch;
+}
+
+.subject-card {
+    min-width: 160px;
+    border-radius: 12px;
+    padding: 10px;
+    transition: 0.2s;
+}
+
+.subject-card.done {
+    background: var(--green-soft);
+    border: 1px solid var(--green);
+}
+.subject-card.failed {
+    background: var(--red-soft);
+    border: 1px solid var(--red);
+}
+.subject-card.none {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+}
+
+.subject-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.subject-name {
+    font-size: 13px;
+    font-weight: 500;
+    word-break: break-word;
+}
+
+.subject-name.striked {
+    text-decoration: line-through;
+    opacity: 0.6;
+}
+
+.edit-icon {
+    background: none;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: var(--text);
+}
+
+.edit-icon:active {
+    background: rgba(255,255,255,0.1);
+}
+
+.subject-actions {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    margin-top: 6px;
+}
+
+.subject-actions button {
+    padding: 5px 10px;
+    font-size: 11px;
+    border-radius: 20px;
+}
+
+.part-config-btn {
+    margin-bottom: 12px;
+    background: var(--gray);
+    padding: 10px;
+    font-size: 13px;
+    width: 100%;
+    border-radius: 30px;
+}
+
+.part-item-config {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+}
+
+.part-item-config input {
+    width: 70px;
+    padding: 6px;
+    font-size: 12px;
+    margin: 0;
+}
+
+.results {
+    margin-top: 15px;
+    padding: 12px;
+    background: rgba(16, 185, 129, 0.1);
+    border-radius: 14px;
+    font-size: 13px;
+    text-align: center;
+}
+
+.friday-note {
+    text-align: center;
+    padding: 12px;
+    color: var(--gray);
+    font-size: 12px;
+}
+
+.thursday-task {
+    border-radius: 10px;
+    padding: 10px;
+    margin-bottom: 8px;
+    border: 1px solid var(--border);
+}
+
+.thursday-task.done {
+    background: var(--green-soft);
+    border-color: var(--green);
+}
+
+.thursday-task.failed {
+    background: var(--red-soft);
+    border-color: var(--red);
+}
+
+.empty-thursday {
+    color: var(--gray);
+    font-size: 12px;
+    text-align: center;
+    padding: 10px;
+}
+
+.subject-list-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.subject-list-item {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    cursor: pointer;
+    text-align: center;
+    transition: 0.1s;
+}
+
+.subject-list-item:active {
+    background: var(--green-light);
+    color: white;
+}
+
+.hidden-file-input {
+    display: none;
+}
+
+.day-tabs{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}
+.day-tab{flex:0 0 auto;min-width:72px;padding:10px 8px;transition:.25s;font-size:13px;font-weight:700;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:14px;line-height:1.3}
+.day-tab.active{transform:scale(1.05);box-shadow:0 4px 12px rgba(52,211,153,.25)}
+.subject-card.failed,.subject-card.failed textarea,.subject-card.failed .edit-btn,.subject-card.failed .subject-select{
+border-color:var(--red)!important;color:var(--red)!important;background:rgba(248,113,113,.12)!important}
+.subject-card.failed .subject-title{text-decoration:line-through;color:var(--red)!important}
+.subject-card{animation:cardIn .2s ease}
+.subject-card.status-change{animation:statusPop .25s ease}
+@keyframes statusPop{0%{transform:scale(1);opacity:1}50%{transform:scale(.96);opacity:.8}100%{transform:scale(1);opacity:1}}
+@keyframes cardIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.fab{animation:fabPulse 3s infinite}
+@keyframes fabPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+</style>
+
+<style id="customChanges">
+.day-tabs{display:flex;gap:6px;overflow-x:auto;margin:10px 0;padding-bottom:4px}
+.day-tab{padding:10px 10px;border:none;border-radius:14px;background:#333;color:#fff;font-size:13px;font-weight:700;text-align:center;min-width:72px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 0 auto}
+.day-tab.active{outline:2px solid #10b981}
+.lesson-row{display:flex;gap:8px;width:100%;align-items:stretch}
+.lesson-left{flex:3}
+.lesson-right{flex:1;display:flex;flex-direction:column;gap:6px}
+.lesson-note{
+width:100%;
+min-height:90px;
+max-height:110px;
+overflow:auto;
+background:#12171c;
+color:#e5e7eb;
+border:1px solid #2f3b46;
+border-radius:14px;
+padding:8px;
+line-height:1.8;
+caret-color:#10b981;
+outline:none;
+transition:.2s;
+resize:vertical
+}
+.lesson-note:focus{
+border-color:#10b981;
+box-shadow:0 0 0 3px rgba(16,185,129,.18),0 0 18px rgba(16,185,129,.25);
+}
+.lesson-note::-webkit-scrollbar{width:10px}
+.lesson-note::-webkit-scrollbar-thumb{background:#2b3944;border-radius:10px}
+.subjects-scroll{display:flex!important;flex-direction:column!important}
+.subject-card{width:100%!important;transition:all .25s ease;min-height:auto;padding:6px 8px}
+.subject-selector-btn{
+background:linear-gradient(180deg,#1f2937,#111827);
+border:1px solid #10b981;
+color:#10b981;
+border-radius:14px;
+padding:12px;
+font-weight:bold;
+cursor:pointer;
+width:100%;
+}
+.lesson-actions{
+display:flex;
+gap:8px;
+width:100%;
+}
+.lesson-actions button{
+flex:1;
+padding:14px;
+border-radius:10px;
+border:none;
+cursor:pointer;
+font-weight:bold;
+}
+
+.subject-card.failed .subject-selector-btn{
+border-color:var(--red)!important;
+color:var(--red)!important;
+background:rgba(248,113,113,.12)!important;
+}
+.subject-card.failed .lesson-note{
+border-color:var(--red)!important;
+color:var(--red)!important;
+caret-color:var(--red)!important;
+box-shadow:none!important;
+}
+.subject-card.done .lesson-note{
+border-color:var(--green)!important;
+color:var(--green)!important;
+caret-color:var(--green)!important;
+background:rgba(52,211,153,.08)!important;
+box-shadow:none!important;
+}
+.subject-card.done .subject-selector-btn{
+border-color:var(--green)!important;
+color:var(--green)!important;
+background:rgba(52,211,153,.08)!important;
+}
+.subject-card.failed .lesson-actions button{
+background:var(--red)!important;
+color:#fff!important;
+}
+.subject-card.failed .subject-name,
+.subject-card.failed .subject-title{
+color:var(--red)!important;
+}
+
+</style>
+
+<style id="uiEnhancements">
+.subject-card{
+backdrop-filter:blur(6px);
+box-shadow:0 6px 18px rgba(0,0,0,.18);
+}
+.subject-card:hover{transform:translateY(-1px)}
+.lesson-note{
+font-size:13px;
+border-radius:12px;
+}
+.lesson-note::placeholder{
+opacity:.65;
+}
+.subject-selector-btn{
+font-size:13px;
+min-height:46px;
+}
+.lesson-actions button{
+font-size:12px;
+padding:10px 12px!important;
+border-radius:12px!important;
+}
+.part-config-btn{
+border-radius:16px;
+font-weight:700;
+}
+.day-tab{
+border-radius:14px!important;
+font-weight:700;
+}
+.day-tab.active{
+background:#10b981!important;
+color:#fff!important;
+}
+.results{
+border-radius:18px;
+backdrop-filter:blur(8px);
+}
+.week-card{
+transition:.2s ease;
+}
+.week-card:active{
+transform:scale(.98);
+}
+.delete-week{
+width:24px;
+height:24px;
+font-size:11px;
+}
+.fab{
+width:50px;
+height:50px;
+font-size:24px;
+}
+/* کوچک‌تر شدن دکمه ویرایش */
+.edit-icon{
+width:22px!important;
+height:22px!important;
+font-size:12px!important;
+min-width:22px!important;
+padding:0!important;
+}
+.subject-card.failed{
+box-shadow:0 0 0 1px rgba(248,113,113,.15),0 8px 20px rgba(248,113,113,.08);
+}
+.subject-card.done{
+box-shadow:0 0 0 1px rgba(52,211,153,.15),0 8px 20px rgba(52,211,153,.08);
+}
+.modal-content{
+box-shadow:0 20px 40px rgba(0,0,0,.35);
+}
+
+/* انیمیشن‌های کارت درس */
+@keyframes cardFlashGreen {
+    0%   { background: var(--green-soft); box-shadow: 0 0 0 2px var(--green); transform: scale(1.02); }
+    60%  { background: var(--green-soft); box-shadow: 0 0 0 2px var(--green); transform: scale(1.02); }
+    100% { transform: scale(1); }
+}
+@keyframes cardShakeRed {
+    0%   { transform: translateX(0); box-shadow: 0 0 0 2px var(--red); }
+    20%  { transform: translateX(-5px); }
+    40%  { transform: translateX(5px); }
+    60%  { transform: translateX(-3px); }
+    80%  { transform: translateX(3px); }
+    100% { transform: translateX(0); }
+}
+@keyframes cardFadeOut {
+    0%   { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(0.92); }
+}
+.card-anim-done   { animation: cardFlashGreen 0.4s ease forwards; }
+.card-anim-failed { animation: cardShakeRed  0.35s ease forwards; }
+.card-anim-delete { animation: cardFadeOut   0.25s ease forwards; }
+</style>
+
+</head>
+<body>
+
+<div id="loadingOverlay" class="loading-overlay">
+    <div class="loading-content">
+        <div class="loading-logo">Sbz</div>
+        <div class="loading-spinner"></div>
+        <div style="color:#fef3c7">در حال بارگذاری...</div>
+    </div>
+</div>
+
+<div id="mainContent" class="main-content">
+    <div id="langScreen" class="selection-screen">
+        <h2>انتخاب زبان / Language</h2>
+        <button class="lang-btn" onclick="setLanguage('fa')">فارسی</button>
+        <button class="lang-btn" onclick="setLanguage('en')">English</button>
+    </div>
+
+    <div id="gradeScreen" style="display:none" class="selection-screen">
+        <h2 id="gradeTitle">انتخاب رشته و پایه</h2>
+        <select id="major">
+            <option value="ریاضی">ریاضی-فیزیک</option>
+            <option value="تجربی">علوم تجربی</option>
+            <option value="انسانی">علوم انسانی</option>
+        </select>
+        <select id="grade">
+            <option value="دهم">دهم</option>
+            <option value="یازدهم">یازدهم</option>
+            <option value="دوازدهم">دوازدهم</option>
+        </select>
+        <button onclick="saveGradeAndStart()" style="margin-top:15px">تأیید</button>
+    </div>
+
+    <div id="plannerScreen" style="display:none">
+        <div class="navbar">
+            <div class="navbar-logo">Sbz</div>
+            <div class="navbar-title" id="plannerTitle">برنامه‌ریز درسی</div>
+            <button class="settings-btn" onclick="openSettingsModal()">⚙️</button>
+        </div>
+        <div id="weeksContainer" class="weeks-grid"></div>
+    </div>
+
+    <div id="weekViewScreen" style="display:none">
+        <div class="navbar">
+            <div class="navbar-logo">Sbz</div>
+            <div class="navbar-title" id="weekViewTitle">هفته</div>
+            <div style="display:flex;gap:6px;align-items:center">
+                <button class="settings-btn" id="weekNoteBtn" onclick="openWeekNoteSheet()" title="یادداشت هفته">📝</button>
+                <button class="settings-btn" onclick="closeWeekView()">✕</button>
+            </div>
+        </div>
+        <div id="weekViewContent" class="week-view-container"></div>
+    </div>
+
+    <!-- Bottom Sheet یادداشت هفته -->
+    <div id="weekNoteSheet" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:500;background:var(--card);border-radius:22px 22px 0 0;padding:20px 16px 30px;border-top:1px solid var(--border);box-shadow:0 -8px 30px rgba(0,0,0,0.4);transform:translateY(100%);transition:transform 0.3s ease">
+        <div style="width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 16px"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <span style="font-weight:700;color:var(--green-light);font-size:15px" id="weekNoteSheetTitle">📝 یادداشت هفته</span>
+            <button onclick="closeWeekNoteSheet()" style="background:var(--gray-bg);border:none;border-radius:50%;width:28px;height:28px;font-size:14px;cursor:pointer;color:var(--text)">✕</button>
+        </div>
+        <textarea id="weekNoteTextarea" placeholder="" style="width:100%;min-height:120px;background:var(--input-bg);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:12px;font-size:14px;line-height:1.8;resize:vertical;outline:none;caret-color:#10b981;font-family:inherit" onfocus="this.style.borderColor='#10b981'" onblur="this.style.borderColor='var(--border)'"></textarea>
+        <button onclick="saveWeekNote()" style="margin-top:12px;width:100%;padding:12px;background:var(--green-light);border:none;border-radius:14px;color:white;font-size:14px;font-weight:700;cursor:pointer">💾 ذخیره</button>
+    </div>
+    <div id="weekNoteOverlay" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:499;background:rgba(0,0,0,0.5)" onclick="closeWeekNoteSheet()"></div>
+</div>
+
+<div class="fab" onclick="addNewWeek()">+</div>
+
+<input type="file" id="restoreFileInput" accept=".json" class="hidden-file-input">
+
+<script>
+let currentLanguage = 'fa';
+let currentMajor = 'ریاضی';
+let currentGrade = 'دهم';
+let subjectsList = [];
+let weeks = [];
+let currentWeekId = null;
+let currentParts = [];
+let pendingSubjectSelection = { weekId: null, dayName: null, partIdx: null };
+
+const daysFa = ['شنبه', 'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنجشنبه', 'جمعه'];
+const daysEn = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+
+const lessonsData = {
+    "دهم": {
+        "ریاضی":["دینی، اخلاق و قرآن ۱","عربی، زبان قرآن ۱","فارسی ۱","نگارش ۱","ریاضی ۱","هندسه ۱","آمادگی دفاعی","زبان انگلیسی ۱","فیزیک ۱","شیمی ۱","آزمایشگاه علوم تجربی ۱","جغرافیای عمومی و استان","تربیت بدنی","تفکر و سواد رسانه ای","انضباط"],
+        "تجربی":["دینی، اخلاق و قرآن ۱","عربی، زبان قرآن ۱","فارسی ۱","نگارش ۱","ریاضی ۱","زیست شناسی ۱","آمادگی دفاعی","زبان انگلیسی ۱","فیزیک ۱","شیمی ۱","آزمایشگاه علوم تجربی ۱","جغرافیای عمومی و استان","تربیت بدنی","تفکر و سواد رسانه ای","انضباط"],
+        "انسانی":["دینی، اخلاق و قرآن ۱","عربی، زبان قرآن ۱","فارسی ۱","نگارش ۱","ریاضی و آمار ۱","جغرافیای ایران","آمادگی دفاعی","زبان انگلیسی ۱","جامعه شناسی ۱","تاریخ ایران و جهان باستان","اقتصاد","علوم و فنون ادبی ۱","تربیت بدنی ۱","منطق","تفکر و سواد رسانه ای","انضباط"]
+    },
+    "یازدهم": {
+        "ریاضی":["دینی، اخلاق و قرآن ۲","عربی، زبان قرآن ۲","فارسی ۲","نگارش ۲","حسابان ۱","هندسه ۲","آمار و احتمال","زبان انگلیسی ۲","فیزیک ۲","شیمی ۲","آزمایشگاه علوم تجربی ۲","انسان و محیط زیست","زمین شناسی","تاریخ معاصر","تربیت بدنی","کارگاه کارآفرینی و تولید","انضباط"],
+        "تجربی":["دینی، اخلاق و قرآن ۲","عربی، زبان قرآن ۲","فارسی ۲","نگارش ۲","ریاضی ۲","زیست شناسی ۲","زبان انگلیسی ۲","فیزیک ۲","شیمی ۲","آزمایشگاه علوم تجربی ۲","انسان و محیط زیست","تربیت بدنی","زمین شناسی","تاریخ معاصر","کارگاه کارآفرینی و تولید","انضباط"],
+        "انسانی":["دینی، اخلاق و قرآن ۲","عربی، زبان قرآن ۲","فارسی ۲","نگارش ۲","ریاضی و آمار ۲","جغرافیای ناحیه ای","فلسفه ۱","زبان انگلیسی ۲","جامعه شناسی ۲","تاریخ ۲","علوم و فنون ادبی ۲","تربیت بدنی ۲","روانشناسی","انسان و محیط زیست","کارگاه کارآفرینی و تولید","انضباط"]
+    },
+    "دوازدهم": {
+        "ریاضی":["دینی ، اخلاق و قرآن ۳","عربی، زبان قرآن ۳","فارسی ۳","نگارش ۳","هندسه ۳","حسابان ۲","ریاضیات گسسته","زبان انگلیسی ۳","فیزیک ۳","شیمی ۳","سلامت و بهداشت","مدیریت خانواده و سبک زندگی","هویت اجتماعی","تربیت بدنی ۳","انضباط"],
+        "تجربی":["دینی ، اخلاق و قرآن ۳","عربی، زبان قرآن ۳","فارسی ۳","نگارش ۳","زیست شناسی ۳","زبان انگلیسی ۳","هویت اجتماعی","فیزیک ۳","مدیریت خانواده و سبک زندگی","ریاضی ۳","سلامت و بهداشت","شیمی ۳","تربیت بدنی","انضباط"],
+        "انسانی":["دینی ، اخلاق و قرآن ۳","عربی، زبان قرآن ۳","فارسی ۳","نگارش ۳","علوم و فنون ادبی ۳","زبان انگلیسی ۳","تحلیل فرهنگی","تاریخ ایران و جهان معاصر","مدیریت خانواده و سبک زندگی","ریاضی و آمار ۳","سلامت و بهداشت","جغرافیا ۳","جامعه شناسی ۳","تربیت بدنی ۳","فلسفه ۲","انضباط"]
+    }
+};
+
+function translateSubject(subject, lang) {
+    if (lang !== 'en') return subject;
+    
+    const translations = {
+        'ریاضی ۱': 'Math¹', 'ریاضی ۲': 'Math²', 'ریاضی ۳': 'Math³',
+        'فارسی ۱': 'Persian¹', 'فارسی ۲': 'Persian²', 'فارسی ۳': 'Persian³',
+        'شیمی ۱': 'Chemistry¹', 'شیمی ۲': 'Chemistry²', 'شیمی ۳': 'Chemistry³',
+        'زیست شناسی ۱': 'Biology¹', 'زیست شناسی ۲': 'Biology²', 'زیست شناسی ۳': 'Biology³',
+        'فیزیک ۱': 'Physics¹', 'فیزیک ۲': 'Physics²', 'فیزیک ۳': 'Physics³',
+        'دینی، اخلاق و قرآن ۱': 'Religious Studies¹', 'دینی، اخلاق و قرآن ۲': 'Religious Studies²', 'دینی ، اخلاق و قرآن ۳': 'Religious Studies³',
+        'عربی، زبان قرآن ۱': 'Arabic¹', 'عربی، زبان قرآن ۲': 'Arabic²', 'عربی، زبان قرآن ۳': 'Arabic³',
+        'نگارش ۱': 'Writing¹', 'نگارش ۲': 'Writing²', 'نگارش ۳': 'Writing³',
+        'هندسه ۱': 'Geometry¹', 'هندسه ۲': 'Geometry²', 'هندسه ۳': 'Geometry³',
+        'حسابان ۱': 'Calculus¹', 'حسابان ۲': 'Calculus²',
+        'آمار و احتمال': 'Statistics & Probability',
+        'زبان انگلیسی ۱': 'English¹', 'زبان انگلیسی ۲': 'English²', 'زبان انگلیسی ۳': 'English³',
+        'آزمایشگاه علوم تجربی ۱': 'Science Lab¹', 'آزمایشگاه علوم تجربی ۲': 'Science Lab²',
+        'جغرافیای عمومی و استان': 'Geography',
+        'جغرافیای ایران': 'Iran Geography',
+        'جغرافیای ناحیه ای': 'Regional Geography',
+        'جغرافیا ۳': 'Geography³',
+        'تربیت بدنی': 'PE', 'تربیت بدنی ۱': 'PE¹', 'تربیت بدنی ۲': 'PE²', 'تربیت بدنی ۳': 'PE³',
+        'تفکر و سواد رسانه ای': 'Media Literacy',
+        'انسان و محیط زیست': 'Human & Environment',
+        'زمین شناسی': 'Geology',
+        'تاریخ معاصر': 'Modern History',
+        'تاریخ ایران و جهان باستان': 'Ancient History',
+        'تاریخ ۲': 'History²',
+        'تاریخ ایران و جهان معاصر': 'Contemporary History',
+        'کارگاه کارآفرینی و تولید': 'Entrepreneurship',
+        'مدیریت خانواده و سبک زندگی': 'Family Management',
+        'هویت اجتماعی': 'Social Identity',
+        'سلامت و بهداشت': 'Health',
+        'جامعه شناسی ۱': 'Sociology¹', 'جامعه شناسی ۲': 'Sociology²', 'جامعه شناسی ۳': 'Sociology³',
+        'اقتصاد': 'Economics',
+        'علوم و فنون ادبی ۱': 'Literature¹', 'علوم و فنون ادبی ۲': 'Literature²', 'علوم و فنون ادبی ۳': 'Literature³',
+        'منطق': 'Logic',
+        'فلسفه ۱': 'Philosophy¹', 'فلسفه ۲': 'Philosophy²',
+        'روانشناسی': 'Psychology',
+        'تحلیل فرهنگی': 'Cultural Analysis',
+        'ریاضیات گسسته': 'Discrete Math',
+        'انضباط': 'Discipline',
+        'آمادگی دفاعی': 'Defense Prep',
+        'ریاضی و آمار ۱': 'Math & Stats¹', 'ریاضی و آمار ۲': 'Math & Stats²', 'ریاضی و آمار ۳': 'Math & Stats³'
+    };
+    
+    return translations[subject] || subject;
+}
+
+function updateSubjects() {
+    subjectsList = lessonsData[currentGrade][currentMajor];
+}
+
+function setLanguage(lang) {
+    currentLanguage = lang;
+    localStorage.setItem('sbz_lang', lang);
+    document.getElementById('langScreen').style.display = 'none';
+    document.getElementById('gradeScreen').style.display = 'block';
+    if (lang === 'fa') {
+        document.getElementById('gradeTitle').innerText = 'انتخاب رشته و پایه';
+    } else {
+        document.getElementById('gradeTitle').innerText = 'Select Field & Grade';
+    }
+}
+
+function saveGradeAndStart() {
+    currentMajor = document.getElementById('major').value;
+    currentGrade = document.getElementById('grade').value;
+    localStorage.setItem('sbz_major', currentMajor);
+    localStorage.setItem('sbz_grade', currentGrade);
+    updateSubjects();
+    loadAllData();
+    document.getElementById('gradeScreen').style.display = 'none';
+    document.getElementById('plannerScreen').style.display = 'block';
+    if (currentLanguage === 'fa') {
+        document.getElementById('plannerTitle').innerText = 'برنامه‌ریز درسی';
+    } else {
+        document.getElementById('plannerTitle').innerText = 'Study Planner';
+    }
+    renderWeeks();
+}
+
+function loadAllData() {
+    const savedWeeks = localStorage.getItem('sbz_weeks');
+    if (savedWeeks) weeks = JSON.parse(savedWeeks);
+    const savedParts = localStorage.getItem('sbz_parts');
+    if (savedParts) currentParts = JSON.parse(savedParts);
+    else currentParts = [];
+}
+
+function saveWeeks() {
+    localStorage.setItem('sbz_weeks', JSON.stringify(weeks));
+}
+
+function saveParts() {
+    localStorage.setItem('sbz_parts', JSON.stringify(currentParts));
+}
+
+function addNewWeek() {
+    const range = prompt(currentLanguage === 'fa' ? 'بازه زمانی (مثلاً ۱۹ تا ۲۵ اردیبهشت):' : 'Date range (e.g., May 19-25):');
+    if (!range) return;
+    
+    const newWeek = {
+        id: Date.now(),
+        range: range,
+        parts: JSON.parse(JSON.stringify(currentParts)),
+        tasks: {}
+    };
+    
+    const days = currentLanguage === 'fa' ? daysFa.slice(0,5) : daysEn.slice(0,5);
+    for (let d of days) {
+        newWeek.tasks[d] = [];
+        for (let i = 0; i < currentParts.length; i++) {
+            newWeek.tasks[d].push({
+                partId: i,
+                subject: '',
+                status: null,
+                transferred: false,
+                note: ''
+            });
+        }
+    }
+    newWeek.tasks['پنجشنبه'] = [];
+    newWeek.tasks['Thursday'] = [];
+    newWeek.tasks['جمعه'] = [];
+    newWeek.tasks['Friday'] = [];
+    
+    weeks.push(newWeek);
+    saveWeeks();
+    renderWeeks();
+}
+
+function getWeekColor(week) {
+    let failedTasks = 0;
+    let pendingTasks = 0;
+    const days = currentLanguage === 'fa' ? ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه'] : ['Saturday','Sunday','Monday','Tuesday','Wednesday'];
+    
+    for (let d of days) {
+        if (week.tasks[d]) {
+            for (let task of week.tasks[d]) {
+                if (task.subject) {
+                    if (task.status === 'failed' || task.transferred) failedTasks++;
+                    if (task.status === null && !task.transferred) pendingTasks++;
+                }
+            }
+        }
+    }
+    
+    if (pendingTasks > 0 && failedTasks === 0) return '';
+    if (failedTasks === 0) return 'green';
+    if (failedTasks <= 3) return 'orange';
+    return 'red';
+}
+
+function renderWeeks() {
+    const container = document.getElementById('weeksContainer');
+    container.innerHTML = '';
+
+    [...weeks].reverse().forEach(week => {
+        const card = document.createElement('div');
+        card.className = `week-card ${getWeekColor(week)}`;
+
+        const rangeDiv = document.createElement('div');
+        rangeDiv.className = 'week-range';
+        rangeDiv.innerText = week.range;
+
+        const cardFooter = document.createElement('div');
+        cardFooter.style.cssText = 'display:flex;justify-content:flex-end;margin-top:6px;min-height:16px';
+        if (week.note && week.note.trim()) {
+            const noteIcon = document.createElement('span');
+            noteIcon.style.cssText = 'font-size:13px;opacity:0.75';
+            noteIcon.innerText = '📝';
+            cardFooter.appendChild(noteIcon);
+        }
+
+        const r = calculateResults(week);
+        const pct = r.total ? Math.round(r.done / r.total * 100) : 0;
+        const barColor = pct >= 80 ? 'var(--green)' : pct >= 60 ? 'var(--orange)' : r.total ? 'var(--red)' : 'transparent';
+        const progressBar = document.createElement('div');
+        progressBar.className = 'week-progress-bar';
+        progressBar.innerHTML = `<div class="week-progress-fill" style="width:${pct}%;background:${barColor}"></div>`;
+
+        const overlay = document.createElement('div');
+        overlay.className = 'week-actions-overlay';
+
+        const editBtn = document.createElement('button');
+        editBtn.className = 'week-action-btn';
+        editBtn.style.background = 'var(--green-light)';
+        editBtn.innerText = currentLanguage === 'fa' ? '✏️ ویرایش' : '✏️ Edit';
+        editBtn.onclick = (e) => {
+            e.stopPropagation();
+            overlay.classList.remove('show');
+            const newRange = prompt(currentLanguage === 'fa' ? 'بازه زمانی جدید:' : 'New date range:', week.range);
+            if (newRange && newRange.trim()) { week.range = newRange.trim(); saveWeeks(); renderWeeks(); }
+        };
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'week-action-btn';
+        delBtn.style.background = 'var(--red)';
+        delBtn.innerText = currentLanguage === 'fa' ? '🗑 حذف' : '🗑 Delete';
+        delBtn.onclick = (e) => {
+            e.stopPropagation();
+            overlay.classList.remove('show');
+            if (confirm(currentLanguage === 'fa' ? 'حذف این هفته؟' : 'Delete this week?')) {
+                weeks = weeks.filter(w => w.id !== week.id);
+                saveWeeks(); renderWeeks();
+            }
+        };
+
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'week-action-btn';
+        cancelBtn.style.background = 'var(--gray)';
+        cancelBtn.innerText = '✕';
+        cancelBtn.onclick = (e) => { e.stopPropagation(); overlay.classList.remove('show'); };
+
+        overlay.appendChild(editBtn);
+        overlay.appendChild(delBtn);
+        overlay.appendChild(cancelBtn);
+
+        card.appendChild(rangeDiv);
+        card.appendChild(cardFooter);
+        card.appendChild(progressBar);
+        card.appendChild(overlay);
+
+        let pressTimer = null;
+        const startPress = () => {
+            pressTimer = setTimeout(() => {
+                overlay.classList.add('show');
+                if (navigator.vibrate) navigator.vibrate(40);
+            }, 500);
+        };
+        const cancelPress = () => clearTimeout(pressTimer);
+
+        card.addEventListener('touchstart', startPress, { passive: true });
+        card.addEventListener('touchend', cancelPress);
+        card.addEventListener('touchmove', cancelPress);
+        card.addEventListener('mousedown', startPress);
+        card.addEventListener('mouseup', cancelPress);
+        card.addEventListener('mouseleave', cancelPress);
+
+        card.onclick = () => { if (!overlay.classList.contains('show')) openWeek(week.id); };
+
+        container.appendChild(card);
+    });
+}
+
+function openWeek(weekId) {
+    currentWeekId = weekId;
+    const fab=document.querySelector('.fab');
+    if(fab) fab.style.display='none';
+    const week = weeks.find(w => w.id === weekId);
+    if (!week) return;
+    
+    document.getElementById('plannerScreen').style.display = 'none';
+    const wvs = document.getElementById('weekViewScreen');
+    wvs.style.display = 'block';
+    document.getElementById('weekViewTitle').innerText = week.range;
+    const noteBtn = document.getElementById('weekNoteBtn');
+    if (noteBtn) noteBtn.innerText = week.note && week.note.trim() ? '📝✓' : '📝';
+    renderWeekView(week);
+}
+
+function openSettingsModal() {
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.innerHTML = `
+        <div class="modal-content settings-modal">
+            <h4>${currentLanguage === 'fa' ? 'تنظیمات' : 'Settings'}</h4>
+            <div class="backup-buttons">
+                <button onclick="backupData()">📥 ${currentLanguage === 'fa' ? 'پشتیبان‌گیری (بکاپ)' : 'Backup'}</button>
+                <button onclick="restoreData()">📤 ${currentLanguage === 'fa' ? 'بازیابی (ریستور)' : 'Restore'}</button>
+                <button onclick="resetApp()" style="background:var(--red)">⚠️ ${currentLanguage === 'fa' ? 'ریست کردن کل برنامه' : 'Reset App'}</button>
+                <button onclick="closeModal()" style="background:var(--gray)">❌ ${currentLanguage === 'fa' ? 'بستن' : 'Close'}</button>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(modal);
+}
+
+function backupData() {
+    const backup = {
+        weeks: weeks,
+        parts: currentParts,
+        language: currentLanguage,
+        major: currentMajor,
+        grade: currentGrade,
+        version: '1.0',
+        date: new Date().toISOString()
+    };
+    
+    const dataStr = JSON.stringify(backup, null, 2);
+    const blob = new Blob([dataStr], {type: 'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `sbz-backup-${new Date().toISOString().slice(0,19)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    closeModal();
+    if (currentLanguage === 'fa') {
+        alert('پشتیبان‌گیری با موفقیت انجام شد');
+    } else {
+        alert('Backup completed successfully');
+    }
+}
+
+function restoreData() {
+    closeModal();
+    const fileInput = document.getElementById('restoreFileInput');
+    fileInput.onchange = function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+            try {
+                const backup = JSON.parse(evt.target.result);
+                if (backup.weeks && backup.parts !== undefined) {
+                    weeks = backup.weeks;
+                    currentParts = backup.parts;
+                    if (backup.language) currentLanguage = backup.language;
+                    if (backup.major) currentMajor = backup.major;
+                    if (backup.grade) currentGrade = backup.grade;
+                    
+                    localStorage.setItem('sbz_weeks', JSON.stringify(weeks));
+                    localStorage.setItem('sbz_parts', JSON.stringify(currentParts));
+                    localStorage.setItem('sbz_lang', currentLanguage);
+                    localStorage.setItem('sbz_major', currentMajor);
+                    localStorage.setItem('sbz_grade', currentGrade);
+                    
+                    updateSubjects();
+                    
+                    if (currentLanguage === 'fa') {
+                        alert('بازیابی با موفقیت انجام شد. برنامه مجدداً بارگذاری می‌شود.');
+                    } else {
+                        alert('Restore completed successfully. Reloading...');
+                    }
+                    location.reload();
+                } else {
+                    throw new Error('Invalid backup file');
+                }
+            } catch(err) {
+                if (currentLanguage === 'fa') {
+                    alert('فایل پشتیبان نامعتبر است');
+                } else {
+                    alert('Invalid backup file');
+                }
+            }
+        };
+        reader.readAsText(file);
+        fileInput.value = '';
+    };
+    fileInput.click();
+}
+
+function resetApp() {
+    if (confirm(currentLanguage === 'fa' ? 'آیا مطمئنی؟ تمام اطلاعات برنامه پاک می‌شود.' : 'Are you sure? All data will be erased.')) {
+        localStorage.clear();
+        location.reload();
+    }
+}
+
+function closeModal() {
+    const modal = document.querySelector('.modal');
+    if (modal) modal.remove();
+}
+
+function openPartsModal() {
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+    modal.innerHTML = `
+        <div class="modal-content">
+            <h4>${currentLanguage === 'fa' ? 'تنظیمات پارت‌بندی' : 'Parts Configuration'}</h4>
+            <div id="partsModalList"></div>
+            <button onclick="addPartModal()" style="margin-top:10px;width:100%">+ ${currentLanguage === 'fa' ? 'افزودن پارت' : 'Add Part'}</button>
+            <button onclick="savePartsAndCloseModal()" style="margin-top:10px;width:100%;background:var(--green-light)">${currentLanguage === 'fa' ? 'ذخیره و بستن' : 'Save & Close'}</button>
+            <button onclick="closeModal()" style="margin-top:5px;width:100%;background:var(--gray)">${currentLanguage === 'fa' ? 'انصراف' : 'Cancel'}</button>
+        </div>
+    `;
+    document.body.appendChild(modal);
+    renderPartsModalList();
+}
+
+function renderPartsModalList() {
+    const container = document.getElementById('partsModalList');
+    if (!container) return;
+    container.innerHTML = '';
+    currentParts.forEach((part, idx) => {
+        const div = document.createElement('div');
+        div.className = 'part-item-config';
+        div.innerHTML = `
+            <span style="min-width:45px">${currentLanguage === 'fa' ? `پارت ${idx+1}` : `Part ${idx+1}`}</span>
+            <input type="time" placeholder="start" value="${part.start || ''}" onchange="updatePartModal(${idx}, 'start', this.value)">
+            <input type="time" placeholder="end" value="${part.end || ''}" onchange="updatePartModal(${idx}, 'end', this.value)">
+            <button onclick="removePartModal(${idx})" style="padding:4px 8px">✕</button>
+        `;
+        container.appendChild(div);
+    });
+}
+
+function updatePartModal(idx, field, value) {
+    currentParts[idx][field] = value;
+}
+
+function removePartModal(idx) {
+    currentParts.splice(idx, 1);
+    renderPartsModalList();
+}
+
+function addPartModal() {
+    currentParts.push({ start: '', end: '' });
+    renderPartsModalList();
+}
+
+function savePartsAndCloseModal() {
+    saveParts();
+    const week = weeks.find(w => w.id === currentWeekId);
+    if (week) {
+        const days = currentLanguage === 'fa' ? ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه'] : ['Saturday','Sunday','Monday','Tuesday','Wednesday'];
+        for (let d of days) {
+            const newTasks = [];
+            for (let i = 0; i < currentParts.length; i++) {
+                if (week.tasks[d] && week.tasks[d][i]) {
+                    newTasks.push(week.tasks[d][i]);
+                } else {
+                    newTasks.push({ partId: i, subject: '', status: null, transferred: false });
+                }
+            }
+            week.tasks[d] = newTasks;
+        }
+        saveWeeks();
+    }
+    closeModal();
+    if (currentWeekId) openWeek(currentWeekId);
+}
+
+function buildSubjectListHtml(subjects) {
+    return subjects.map(subject => {
+        const displayName = translateSubject(subject, currentLanguage);
+        return `<div class="subject-list-item" onclick="selectSubject('${subject.replace(/'/g, "\'")}')">${displayName}</div>`;
+    }).join('');
+}
+
+function openSubjectSelector(weekId, dayName, partIdx) {
+    pendingSubjectSelection = { weekId, dayName, partIdx };
+
+    // پایه‌های دیگه همون رشته
+    const allGrades = ['دهم', 'یازدهم', 'دوازدهم'];
+    const otherGrades = allGrades.filter(g => g !== currentGrade);
+
+    const modal = document.createElement('div');
+    modal.className = 'modal';
+
+    const modalContent = document.createElement('div');
+    modalContent.className = 'modal-content';
+    modalContent.style.maxHeight = '80vh';
+    modalContent.style.overflowY = 'auto';
+
+    // عنوان
+    const title = document.createElement('h4');
+    title.innerText = currentLanguage === 'fa' ? 'انتخاب درس' : 'Select Subject';
+    modalContent.appendChild(title);
+
+    // لیست دروس پایه فعلی
+    const mainList = document.createElement('div');
+    mainList.className = 'subject-list-modal';
+    mainList.innerHTML = buildSubjectListHtml(subjectsList);
+    modalContent.appendChild(mainList);
+
+    // دکمه‌های پایه‌های دیگه (accordion)
+    let openGrade = null;
+    otherGrades.forEach(grade => {
+        const gradeLabel = currentLanguage === 'fa' ? grade : (grade === 'دهم' ? '10th' : grade === 'یازدهم' ? '11th' : '12th');
+        const toggleBtn = document.createElement('button');
+        toggleBtn.style.cssText = 'width:100%;margin-top:10px;padding:10px;background:var(--green-light);border:none;border-radius:12px;color:white;font-weight:700;font-size:13px;cursor:pointer;text-align:center';
+        toggleBtn.innerText = `📚 ${gradeLabel}`;
+
+        const gradeList = document.createElement('div');
+        gradeList.className = 'subject-list-modal';
+        gradeList.style.cssText = 'display:none;margin-top:6px';
+
+        const gradeSubjects = (lessonsData[grade] && lessonsData[grade][currentMajor]) ? lessonsData[grade][currentMajor] : [];
+        gradeList.innerHTML = buildSubjectListHtml(gradeSubjects);
+
+        toggleBtn.onclick = () => {
+            if (openGrade === grade) {
+                gradeList.style.display = 'none';
+                toggleBtn.innerText = `📚 ${gradeLabel}`;
+                openGrade = null;
+            } else {
+                // بستن قبلی
+                modalContent.querySelectorAll('.grade-accordion-list').forEach(el => el.style.display = 'none');
+                modalContent.querySelectorAll('.grade-accordion-btn').forEach((btn, i) => {
+                    const g = otherGrades[i];
+                    const lbl = currentLanguage === 'fa' ? g : (g === 'دهم' ? '10th' : g === 'یازدهم' ? '11th' : '12th');
+                    btn.innerText = `📚 ${lbl}`;
+                });
+                gradeList.style.display = 'flex';
+                gradeList.style.flexDirection = 'column';
+                toggleBtn.innerText = `📚 ${gradeLabel} ▲`;
+                openGrade = grade;
+            }
+        };
+
+        toggleBtn.className += ' grade-accordion-btn';
+        gradeList.className += ' grade-accordion-list';
+
+        modalContent.appendChild(toggleBtn);
+        modalContent.appendChild(gradeList);
+    });
+
+    // دکمه انصراف
+    const cancelBtn = document.createElement('button');
+    cancelBtn.style.cssText = 'margin-top:14px;width:100%;background:var(--gray)';
+    cancelBtn.innerText = currentLanguage === 'fa' ? 'انصراف' : 'Cancel';
+    cancelBtn.onclick = closeModal;
+    modalContent.appendChild(cancelBtn);
+
+    modal.appendChild(modalContent);
+    document.body.appendChild(modal);
+}
+
+function selectSubject(subject) {
+    const { weekId, dayName, partIdx } = pendingSubjectSelection;
+    const week = weeks.find(w => w.id === weekId);
+    if (week && week.tasks[dayName] && week.tasks[dayName][partIdx]) {
+        week.tasks[dayName][partIdx].subject = subject;
+        saveWeeks();
+    }
+    closeModal();
+    openWeek(weekId);
+}
+
+function renderWeekView(week) {
+    const container = document.getElementById('weekViewContent');
+    container.innerHTML = '';
+    
+    const configBtn = document.createElement('button');
+    configBtn.className = 'part-config-btn';
+    configBtn.innerText = currentLanguage === 'fa' ? '⚙️ تنظیمات پارت‌بندی' : '⚙️ Configure Parts';
+    configBtn.onclick = openPartsModal;
+    container.appendChild(configBtn);
+    
+    const allDays = currentLanguage === 'fa' ? daysFa : daysEn;
+    
+    for (let day of allDays) {
+        const dayCard = document.createElement('div');
+        dayCard.className = 'day-card';
+        dayCard.innerHTML = `<div class="day-title">${day}</div>`;
+        
+        if (day === 'جمعه' || day === 'Friday') {
+            const note = document.createElement('div');
+            note.className = 'friday-note';
+            note.innerText = currentLanguage === 'fa' ? 'فقط برای برنامه‌ریزی هفته آینده' : 'Just planning for the Schedule of the next week';
+            dayCard.appendChild(note);
+        }
+        else if (day === 'پنجشنبه' || day === 'Thursday') {
+            const thursdayContainer = document.createElement('div');
+            if (week.tasks[day] && week.tasks[day].length > 0) {
+                week.tasks[day].forEach((task, idx) => {
+                    if (task.subject) {
+                        const taskDiv = document.createElement('div');
+                        let statusClass = '';
+                        if (task.status === 'done') statusClass = 'done';
+                        if (task.status === 'failed') statusClass = 'failed';
+                        taskDiv.className = `thursday-task ${statusClass}`;
+                        taskDiv.innerHTML = `
+                            <div style="font-size:13px;${task.status === 'failed' ? 'text-decoration:line-through;opacity:0.6' : ''}">${translateSubject(task.subject, currentLanguage)}</div>
+                            ${!task.status ? `
+                            <div style="display:flex;gap:8px;margin-top:6px">
+                                <button onclick="updateThursdayTask(${week.id}, ${idx}, 'done')" style="padding:3px 8px;font-size:11px">✅</button>
+                                <button onclick="updateThursdayTask(${week.id}, ${idx}, 'failed')" style="padding:3px 8px;font-size:11px">❌</button>
+                            </div>` : ''}
+                        `;
+                        thursdayContainer.appendChild(taskDiv);
+                    }
+                });
+            } else {
+                const empty = document.createElement('div');
+                empty.className = 'empty-thursday';
+                empty.innerText = currentLanguage === 'fa' ? 'چیزی نیست یا موارد دیگر' : 'Nothing or other';
+                thursdayContainer.appendChild(empty);
+            }
+            dayCard.appendChild(thursdayContainer);
+        }
+        else {
+            const subjectsScroll = document.createElement('div');
+            subjectsScroll.className = 'subjects-scroll';
+            
+            if (week.tasks[day]) {
+                week.tasks[day].forEach((task, partIdx) => {
+                    const subjectCard = document.createElement('div');
+                    
+                    let statusClass = 'none';
+                    if (task.status === 'done') statusClass = 'done';
+                    if (task.status === 'failed' || task.transferred) statusClass = 'failed';
+                    subjectCard.className = `subject-card ${statusClass}`;
+                    
+                    const displaySubject = task.subject ? translateSubject(task.subject, currentLanguage) : (currentLanguage === 'fa' ? '______' : '______');
+                    
+                    subjectCard.innerHTML = `
+                        <div class="subject-header">
+                            <div class="subject-name ${(task.status === 'failed' || task.transferred) ? 'striked' : ''}">${displaySubject}</div>
+                            <button class="edit-icon" onclick="openSubjectSelector(${week.id}, '${day}', ${partIdx})">✏️</button>
+                        </div>
+                        <div style="margin-top:6px">
+                          <button class="edit-icon" onclick="openNoteModal(${week.id}, '${day}', ${partIdx})">▼</button>
+                        </div>
+                    `;
+                    
+                    const actionsDiv = document.createElement('div');
+                    actionsDiv.className = 'subject-actions';
+                    
+                    if (!task.status && !task.transferred && task.subject) {
+                        const doneBtn = document.createElement('button');
+                        doneBtn.innerText = '✅';
+                        doneBtn.onclick = () => {
+                            task.status = 'done';
+                            saveWeeks();
+                            openWeek(week.id);
+                        };
+                        
+                        const failBtn = document.createElement('button');
+                        failBtn.innerText = '❌';
+                        failBtn.onclick = () => {
+                            if (task.subject) {
+                                transferToThursday(week.id, day, partIdx);
+                            }
+                        };
+                        
+                        actionsDiv.appendChild(doneBtn);
+                        actionsDiv.appendChild(failBtn);
+                    } else if (task.subject && (task.status || task.transferred)) {
+                        const editBtn = document.createElement('button');
+                        editBtn.innerText = currentLanguage === 'fa' ? 'ویرایش' : 'Edit';
+                        editBtn.onclick = () => {
+                            task.status = null;
+                            task.transferred = false;
+                            saveWeeks();
+                            openWeek(week.id);
+                        };
+                        actionsDiv.appendChild(editBtn);
+                    }
+                    
+                    subjectCard.appendChild(actionsDiv);
+                    subjectsScroll.appendChild(subjectCard);
+                });
+            }
+            dayCard.appendChild(subjectsScroll);
+        }
+        
+        container.appendChild(dayCard);
+    }
+    
+    const results = calculateResults(week);
+    const resultsDiv = document.createElement('div');
+    resultsDiv.className = 'results';
+    if (currentLanguage === 'fa') {
+        resultsDiv.innerHTML = `<strong>نتایج هفته</strong><br>✅ انجام شده: ${results.done} &nbsp;|&nbsp; ❌ انجام نشده: ${results.failed} &nbsp;|&nbsp; 📊 کل: ${results.total}`;
+    } else {
+        resultsDiv.innerHTML = `<strong>This Week Results</strong><br>✅ Completed: ${results.done} &nbsp;|&nbsp; ❌ Incomplete: ${results.failed} &nbsp;|&nbsp; 📊 Total: ${results.total}`;
+    }
+    let percent = results.total ? Math.round((results.done/results.total)*100) : 0;
+    let color = percent >= 80 ? 'var(--green)' : (percent >= 60 ? 'var(--orange)' : 'var(--red)');
+    resultsDiv.style.border = '2px solid ' + color;
+    resultsDiv.innerHTML += `<div style="margin-top:10px"><div style="height:10px;background:#222;border-radius:10px;overflow:hidden"><div style="width:${percent}%;height:100%;background:${color}"></div></div><div style="margin-top:6px">${percent}%</div></div>`;
+    container.appendChild(resultsDiv);
+}
+
+function calculateResults(week) {
+    let total = 0, done = 0, failed = 0;
+    const days = currentLanguage === 'fa' ? ['شنبه','یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه'] : ['Saturday','Sunday','Monday','Tuesday','Wednesday'];
+    
+    for (let d of days) {
+        if (week.tasks[d]) {
+            for (let task of week.tasks[d]) {
+                if (task.subject) {
+                    total++;
+                    if (task.status === 'done') done++;
+                    else if (task.status === 'failed' || task.transferred) failed++;
+                }
+            }
+        }
+    }
+    
+    const thursday = currentLanguage === 'fa' ? 'پنجشنبه' : 'Thursday';
+    if (week.tasks[thursday]) {
+        for (let task of week.tasks[thursday]) {
+            if (task.subject) {
+                total++;
+                if (task.status === 'done') done++;
+                else if (task.status === 'failed') failed++;
+            }
+        }
+    }
+    
+    return { total, done, failed };
+}
+
+function transferToThursday(weekId, dayName, partIdx) {
+    const week = weeks.find(w => w.id === weekId);
+    if (!week) return;
+    
+    const task = week.tasks[dayName][partIdx];
+    if (!task.subject) return;
+    
+    task.transferred = true;
+    task.status = 'failed';
+    
+    const thursday = currentLanguage === 'fa' ? 'پنجشنبه' : 'Thursday';
+    if (!week.tasks[thursday]) week.tasks[thursday] = [];
+    
+    week.tasks[thursday].push({
+        partId: partIdx,
+        subject: task.subject,
+        status: null,
+        originalDay: dayName,
+        originalPart: partIdx
+    });
+    
+    saveWeeks();
+    openWeek(weekId);
+}
+
+function updateThursdayTask(weekId, taskIdx, status) {
+    const week = weeks.find(w => w.id === weekId);
+    if (!week) return;
+    
+    const thursday = currentLanguage === 'fa' ? 'پنجشنبه' : 'Thursday';
+    if (week.tasks[thursday] && week.tasks[thursday][taskIdx]) {
+        week.tasks[thursday][taskIdx].status = status;
+    }
+    
+    saveWeeks();
+    openWeek(weekId);
+}
+
+
+function openNoteModal(){ return false; }
+
+
+window.selectedDayTab=null;
+
+function deleteThursdayTask(weekId,idx){
+ const week=weeks.find(w=>w.id===weekId); if(!week)return;
+ const th=currentLanguage==='fa'?'پنجشنبه':'Thursday';
+ if(week.tasks[th]&&week.tasks[th][idx]) week.tasks[th].splice(idx,1);
+ saveWeeks(); openWeek(weekId);
+}
+
+function getWeekColor(week){
+ const r=calculateResults(week);
+ if(!r.total) return '';
+ const p=Math.round((r.done/r.total)*100);
+ if(p>=80) return 'green';
+ if(p>=60) return 'orange';
+ return 'red';
+}
+
+
+
+function addFridayTask(weekId){
+ const week=weeks.find(w=>w.id===weekId); if(!week)return;
+ const fr=currentLanguage==='fa'?'جمعه':'Friday';
+ if(!week.tasks[fr]) week.tasks[fr]=[];
+ week.tasks[fr].push({subject:'',status:null,note:''});
+ saveWeeks(); openWeek(weekId);
+}
+
+function deleteFridayTask(weekId,idx){
+ const week=weeks.find(w=>w.id===weekId); if(!week)return;
+ const fr=currentLanguage==='fa'?'جمعه':'Friday';
+ if(week.tasks[fr]&&week.tasks[fr][idx]) week.tasks[fr].splice(idx,1);
+ saveWeeks(); openWeek(weekId);
+}
+
+renderWeekView=function(week){
+ const container=document.getElementById('weekViewContent');
+ container.innerHTML='';
+
+ const configBtn=document.createElement('button');
+ configBtn.className='part-config-btn';
+ configBtn.innerText=currentLanguage==='fa'?'⚙️ تنظیمات پارت‌بندی':'⚙️ Configure Parts';
+ configBtn.onclick=openPartsModal;
+ container.appendChild(configBtn);
+
+ const allDays=currentLanguage==='fa'?daysFa:daysEn;
+ if(!window.selectedDayTab || !allDays.includes(window.selectedDayTab)) window.selectedDayTab=allDays[0];
+
+ const tabs=document.createElement('div');
+ tabs.className='day-tabs';
+ const ordered=currentLanguage==='fa'?[...allDays].reverse():allDays;
+ ordered.forEach(day=>{
+   const b=document.createElement('button');
+   b.className='day-tab'+(day===window.selectedDayTab?' active':'');
+
+   // رنگ‌بندی تب بر اساس وضعیت درس‌ها
+   const dayTasks=(week.tasks[day]||[]).filter(t=>t.subject);
+   if(dayTasks.length>0 && day!=='پنجشنبه' && day!=='Thursday' && day!=='جمعه' && day!=='Friday'){
+     const done=dayTasks.filter(t=>t.status==='done').length;
+     const failed=dayTasks.filter(t=>t.status==='failed'||t.transferred).length;
+     const pending=dayTasks.filter(t=>!t.status&&!t.transferred).length;
+     if(pending===0 && failed===0) b.style.setProperty('--tab-dot','#34d399');
+     else if(pending===0 && failed>0) b.style.setProperty('--tab-dot','#f87171');
+     else b.style.setProperty('--tab-dot','#f97316');
+     b.style.boxShadow='inset 0 -3px 0 var(--tab-dot)';
+   }
+
+   b.textContent=day;
+   b.onclick=()=>{
+     window.selectedDayTab=day;
+     window._tabsScrollLeft = undefined;
+     renderWeekView(week);
+     requestAnimationFrame(()=>{
+       const newActive=document.querySelector('.day-tab.active');
+       if(newActive) newActive.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+     });
+   }
+   tabs.appendChild(b);
+ });
+ container.appendChild(tabs);
+ // حفظ scroll position تب‌ها بعد از re-render
+ requestAnimationFrame(()=>{
+   if(window._tabsScrollLeft !== undefined){
+     tabs.scrollLeft = window._tabsScrollLeft;
+   }
+ });
+ tabs.addEventListener('scroll', ()=>{ window._tabsScrollLeft = tabs.scrollLeft; }, {passive:true});
+
+ const day=window.selectedDayTab;
+ const dayCard=document.createElement('div');
+ dayCard.className='day-card';
+ dayCard.innerHTML='<div class="day-title">'+day+'</div>';
+
+ if(day==='پنجشنبه'||day==='Thursday'){
+   const wrap=document.createElement('div');
+   (week.tasks[day]||[]).forEach((task,idx)=>{
+      const d=document.createElement('div');
+      d.className='thursday-task '+(task.status==='done'?'done':(task.status==='failed'?'failed':''));
+      d.innerHTML='<div>'+translateSubject(task.subject||"",currentLanguage)+'</div>';
+      if(!task.status){
+       const thuActions=document.createElement('div');
+       thuActions.style.cssText='display:flex;gap:8px;margin-top:6px';
+       const doneBtn=document.createElement('button');
+       doneBtn.innerText='✅';
+       doneBtn.onclick=()=>{d.classList.add('card-anim-done');setTimeout(()=>updateThursdayTask(week.id,idx,'done'),380);}
+       const failBtn=document.createElement('button');
+       failBtn.innerText='❌';
+       failBtn.onclick=()=>{d.classList.add('card-anim-failed');setTimeout(()=>updateThursdayTask(week.id,idx,'failed'),330);}
+       thuActions.appendChild(doneBtn);thuActions.appendChild(failBtn);
+       d.appendChild(thuActions);
+      }
+      const delBtnThu=document.createElement('button');
+      delBtnThu.style.marginTop='6px';
+      delBtnThu.innerText=currentLanguage==='fa'?'🗑 حذف':'🗑 Delete';
+      delBtnThu.onclick=()=>{d.classList.add('card-anim-delete');setTimeout(()=>deleteThursdayTask(week.id,idx),230);}
+      d.appendChild(delBtnThu);
+      wrap.appendChild(d);
+   });
+   if((week.tasks[day]||[]).length===0) wrap.innerHTML='<div class="empty-thursday">'+(currentLanguage==='fa'?'چیزی نیست یا موارد دیگر':'Nothing or other')+'</div>';
+   dayCard.appendChild(wrap);
+ } else if(day==='جمعه'||day==='Friday'){
+   dayCard.innerHTML+='<div class="friday-note">'+(currentLanguage==='fa'?'پارت‌های اختیاری جمعه':'Friday Optional Parts')+'</div>';
+   const addBtn=document.createElement('button');
+   addBtn.textContent=currentLanguage==='fa'?'➕ افزودن پارت اختیاری':'➕ Add Optional Part';
+   addBtn.onclick=()=>addFridayTask(week.id);
+   dayCard.appendChild(addBtn);
+
+   const sc=document.createElement('div');
+   sc.className='subjects-scroll';
+   (week.tasks[day]||[]).forEach((task,partIdx)=>{
+      const display=task.subject?translateSubject(task.subject,currentLanguage):(currentLanguage==='fa'?'انتخاب درس':'Select Subject');
+      const c=document.createElement('div');
+      c.className='subject-card';
+      c.innerHTML='<div class="lesson-row"><div class="lesson-left"><textarea class="lesson-note">'+(task.note||'')+'</textarea></div><div class="lesson-right"><button class="subject-selector-btn" onclick="openSubjectSelector('+week.id+',\''+day+'\','+partIdx+')">📚 '+display+'</button></div></div>';
+      const ta=c.querySelector('textarea');
+      ta.oninput=()=>{task.note=ta.value;saveWeeks();};
+      const actions=document.createElement('div');
+      actions.className='lesson-actions';
+      actions.innerHTML='<button>✅</button><button>❌</button><button>🗑</button>';
+      actions.children[0].onclick=()=>{c.classList.add('card-anim-done');setTimeout(()=>{task.status='done';saveWeeks();openWeek(week.id);},380);}
+      actions.children[1].onclick=()=>{c.classList.add('card-anim-failed');setTimeout(()=>{task.status='failed';saveWeeks();openWeek(week.id);},330);}
+      actions.children[2].onclick=()=>{c.classList.add('card-anim-delete');setTimeout(()=>deleteFridayTask(week.id,partIdx),230);}
+      c.querySelector('.lesson-right').appendChild(actions);
+      sc.appendChild(c);
+   });
+   dayCard.appendChild(sc);
+ } else {
+   const sc=document.createElement('div');
+   sc.className='subjects-scroll';
+   (week.tasks[day]||[]).forEach((task,partIdx)=>{
+      let statusClass='none';
+      if(task.status==='done') statusClass='done';
+      if(task.status==='failed'||task.transferred) statusClass='failed';
+
+      const display=task.subject?translateSubject(task.subject,currentLanguage):(currentLanguage==='fa'?'انتخاب درس':'Select Subject');
+
+      const c=document.createElement('div');
+      c.className='subject-card '+statusClass;
+      c.style.border='1px solid #10b981';
+      c.innerHTML='<div class="lesson-row"><div class="lesson-left"><textarea class="lesson-note" placeholder="'+(currentLanguage==='fa'?'یادداشت های این درس را اینجا بنویس...':'Write lesson notes here...')+'">'+(task.note||'')+'</textarea></div><div class="lesson-right"><button class="subject-selector-btn" onclick="openSubjectSelector('+week.id+',\''+day+'\','+partIdx+')">📚 '+display+'</button></div></div>';
+
+      const ta=c.querySelector('textarea');
+      let noteTimer=null;
+      ta.oninput=()=>{
+        task.note=ta.value;
+        clearTimeout(noteTimer);
+        noteTimer=setTimeout(()=>saveWeeks(),300);
+      };
+
+      const actions=document.createElement('div');
+      actions.className='lesson-actions';
+      if(!task.status && !task.transferred && task.subject){
+         actions.innerHTML='<button>✅</button><button>❌</button>';
+         actions.children[0].onclick=()=>{
+           c.classList.add('card-anim-done');
+           setTimeout(()=>{task.status='done';saveWeeks();openWeek(week.id);},380);
+         }
+         actions.children[1].onclick=()=>{
+           c.classList.add('card-anim-failed');
+           setTimeout(()=>{transferToThursday(week.id,day,partIdx);},330);
+         }
+      }else if(task.subject){
+         actions.innerHTML='<button>'+(currentLanguage==='fa'?'ویرایش':'Edit')+'</button>';
+         actions.children[0].onclick=()=>{task.status=null;task.transferred=false;saveWeeks();openWeek(week.id);}
+      }
+      c.querySelector('.lesson-right').appendChild(actions);
+      sc.appendChild(c);
+   });
+   dayCard.appendChild(sc);
+ }
+ container.appendChild(dayCard);
+
+ const r=calculateResults(week);
+ const p=r.total?Math.round(r.done/r.total*100):0;
+ const color=p>=80?'var(--green)':(p>=60?'var(--orange)':'var(--red)');
+ const d=document.createElement('div');
+ d.className='results';
+ d.style.border='2px solid '+color;
+ d.innerHTML='✅ '+r.done+' | ❌ '+r.failed+' | 📊 '+r.total+'<div style="height:10px;background:#222"><div style="width:'+p+'%;height:100%;background:'+color+'"></div></div><div style="font-size:28px;font-weight:800;margin-top:8px">'+p+'%</div>';
+ container.appendChild(d);
+}
+
+function openWeekNoteSheet() {
+    const week = weeks.find(w => w.id === currentWeekId);
+    if (!week) return;
+    const sheet = document.getElementById('weekNoteSheet');
+    const overlay = document.getElementById('weekNoteOverlay');
+    const ta = document.getElementById('weekNoteTextarea');
+    const title = document.getElementById('weekNoteSheetTitle');
+    ta.value = week.note || '';
+    title.innerText = (currentLanguage === 'fa' ? '📝 یادداشت هفته' : '📝 Week Note');
+    document.getElementById('weekNoteTextarea').placeholder = currentLanguage === 'fa' ? 'یادداشت کلی این هفته را اینجا بنویس...' : 'Write a general note for this week...';
+    sheet.style.display = 'block';
+    overlay.style.display = 'block';
+    setTimeout(() => { sheet.style.transform = 'translateY(0)'; }, 10);
+    ta.focus();
+}
+
+function closeWeekNoteSheet() {
+    const sheet = document.getElementById('weekNoteSheet');
+    const overlay = document.getElementById('weekNoteOverlay');
+    sheet.style.transform = 'translateY(100%)';
+    setTimeout(() => { sheet.style.display = 'none'; overlay.style.display = 'none'; }, 300);
+}
+
+function saveWeekNote() {
+    const week = weeks.find(w => w.id === currentWeekId);
+    if (!week) return;
+    week.note = document.getElementById('weekNoteTextarea').value;
+    saveWeeks();
+    closeWeekNoteSheet();
+    // آپدیت آیکون دکمه navbar
+    const btn = document.getElementById('weekNoteBtn');
+    if (btn) btn.innerText = week.note && week.note.trim() ? '📝✓' : '📝';
+}
+
+function closeWeekView() {
+    document.getElementById('weekViewScreen').style.display = 'none';
+    const ps = document.getElementById('plannerScreen');
+    ps.style.display = 'block';
+    const fab=document.querySelector('.fab');
+    if(fab) fab.style.display='flex';
+    renderWeeks();
+}
+
+window.addEventListener('load', () => {
+    setTimeout(() => {
+        document.getElementById('loadingOverlay').classList.add('hide');
+        document.getElementById('mainContent').classList.add('visible');
+    }, 1500);
+    
+    const savedLang = localStorage.getItem('sbz_lang');
+    if (savedLang) {
+        currentLanguage = savedLang;
+  document.getElementById('langScreen').style.display = 'none';
+        document.getElementById('gradeScreen').style.display = 'block';
+        if (savedLang === 'fa') document.getElementById('gradeTitle').innerText = 'انتخاب رشته و پایه';
+        else document.getElementById('gradeTitle').innerText = 'Select Field & Grade';
+    }
+    
+    const savedMajor = localStorage.getItem('sbz_major');
+    const savedGrade = localStorage.getItem('sbz_grade');
+    if (savedMajor && savedGrade) {
+        currentMajor = savedMajor;
+        currentGrade = savedGrade;
+        updateSubjects();
+        loadAllData();
+        document.getElementById('gradeScreen').style.display = 'none';
+        document.getElementById('plannerScreen').style.display = 'block';
+        if (currentLanguage === 'fa') document.getElementById('plannerTitle').innerText = 'برنامه‌ریز درسی';
+        else document.getElementById('plannerTitle').innerText = 'Study Planner';
+        renderWeeks();
+    }
+});
+
+if ('serviceWorker' in navigator) {
+navigator.serviceWorker.register('data:application/javascript,' + encodeURIComponent(`
+const CACHE='sbz-v2';
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/']))));
+self.addEventListener('fetch',e=>{
+ e.respondWith(
+  caches.match(e.request).then(r=>r||fetch(e.request).then(res=>{
+   const copy=res.clone();
+   caches.open(CACHE).then(c=>c.put(e.request,copy));
+   return res;
+  }).catch(()=>r))
+ );
+});
+`));
+}
+</script>
+</body>
+</html>
